@@ -101,13 +101,21 @@ function cathedral(b){const C=CATH;b.push(C.x,C.y,C.z,C.ry);
   cimborrio(b);
   b.push(-.6,0,39.2,0);praterias(b);b.pop();b.push(-.4,0,-33.6,Math.PI);acibecheria(b);b.pop();b.push(8.5,0,37.6);berenguela(b);b.pop();
   // Torre do Tesouro (pirámide escalonada) y Torre da Vela en el claustro
-  b.push(-6.5,0,68);b.mat(GR,L.STONE);b.box(0,-6,0,8.6,27,8.6,true);b.mat(GR,L.FINE);corn(b,0,20.6,0,8.6,8.6,1);balsq(b,21.4,8.6,1);b.mat(GR,L.STONE);for(let i=0;i<9;i++)b.box(0,21.4+i*.95,0,6.8-i*.7,.96,6.8-i*.7);b.pinnacle(0,29.9,0,3,.35);b.pop();
+  b.push(-14.3,0,66.6);b.mat(GR,L.STONE);b.box(0,-7,0,7.6,25.4,7.6,true);b.mat(GR,L.FINE);corn(b,0,18.3,0,7.6,7.6,1);balsq(b,19,7.6,1);b.mat(GR,L.STONE);for(let i=0;i<9;i++)b.box(0,19+i*.74,0,6-i*.62,.75,6-i*.62);b.pinnacle(0,25.6,0,2,.3);b.pop();
   // crestería de cubiertas
   b.mat(GR,L.FINE);for(let i=0;i<17;i++)for(const s of[-1,1]){const u=-52+i*2.65;if(u<-9)b.pinnacle(u,24,s*9.4,2.2,.26);}for(const s of[-1,1])balus(b,-31,24,s*9.4,43,0,.9);
   b.push(35.4,.9,8.4,Math.PI/2);portaSanta(b);b.pop();
   b.pop();}
 // ================= OTROS =================
 export const face=(b,x0,y0,x1,y1,y,f)=>{const l=Math.hypot(x1-x0,y1-y0),nx=(y1-y0)/l,ny=-(x1-x0)/l;b.push((x0+x1)/2,y,-(y0+y1)/2,Math.atan2(nx,-ny));f(l);b.pop();};  // a→b con el exterior a la derecha
+// Pazo de Bendaña (Praza do Toural): portal, escudo y Atlas con la bola del mundo sobre la cornisa
+function bendana(b){face(b,-38.17,-324,-9.24,-331.5,0,()=>{b.push(.3,254.55,0);const A=rgb(166,156,132),P=rgb(84,98,128);b.mat(A,L.FINE);for(const s of[-1,1]){b.box(s*1.3,-.6,.14,.42,3.7,.3).box(s*1.72,-.6,.08,.3,2.2,.2);scroll(b,s*1.85,.35,.2,.34,.3);b.push(s*1.05,3.25,.2,0,1,0,s*.5).box(0,0,0,.9,.22,.34).pop();scroll(b,s*.78,4.35,.24,.3,.3);}b.box(0,2.95,.16,2.9,.24,.36);
+  b.mat(rgb(58,56,52),L.PLAIN).box(0,-.6,.04,2.2,3.6,.06);b.mat(P,L.DWOOD);for(const s of[-1,1]){b.box(s*.53,-.1,.1,1.02,3.05,.08);b.mat(rgb(70,82,110),L.DWOOD);for(const[y,h]of[[.1,.75],[1.05,.95],[2.2,.6]])b.box(s*.53,y,.15,.74,h,.05);b.mat(P,L.DWOOD);}
+  b.mat(A,L.FINE).ring(0,3.35,.2,.72,1.02,.36,0,.15,Math.PI-.15,16);b.push(0,4.55,.26).sph(0,0,0,.34,10,1.15).pop();b.box(0,4.95,.24,1.3,.16,.4);
+  // escudo entre los balcones centrales, rompiendo la cornisa
+  b.push(0,9.6,.2);for(const s of[-1,1]){scroll(b,s*1.05,.5,0,.42,.35);scroll(b,s*1.15,1.9,0,.46,.35);b.box(s*.95,.4,-.05,.3,1.9,.3);}b.mat(rgb(150,140,116),L.FINE);shield(b,0,1.3,.1,1.5);b.mat(A,L.FINE).ring(0,2.35,0,1.0,1.32,.5,0,0,Math.PI,18);b.box(0,3.3,-.15,1.7,.5,.9).box(0,3.8,-.15,1.2,.35,.8);b.pop();
+  // Atlas
+  b.push(0,13.75,.05);b.mat(rgb(140,132,112),L.FINE);const e=(x,y,z,a,c,d)=>b.push(x,y,z,0,[a,c,d]).sph(0,0,0,1,9).pop();e(0,.75,0,.26,.36,.2);e(0,.42,0,.22,.2,.2);for(const s of[-1,1]){b.push(s*.13,.34,.1,0,1,1.1,s*.2).cyl(0,-.36,0,.09,.11,.42,7).pop();b.push(s*.2,0,.26,0,1,-.35).cyl(0,0,0,.07,.09,.42,7).pop();b.push(s*.27,.98,0,0,1,0,-s*.5).cyl(0,0,0,.065,.07,.4,7).pop();b.push(s*.42,1.3,0,0,1,0,s*.65).cyl(0,0,0,.055,.06,.36,7).pop();}e(0,1.22,.06,.13,.16,.14);b.sph(0,1.78,0,.42,14);b.pop();b.pop();});}
 function raxoi(b){face(b,-117.47,-66.04,-128.86,17.48,0,l=>{const y=252.3;b.push(0,y,0);
    // soportal de arcos en planta baja
    const n=17,w=l/n;b.mat(rgb(34,31,28),L.PLAIN).box(0,-.5,.75,l,6.2,.1);b.mat(GR,L.STONE);for(let i=0;i<n;i++)b.archWall(-l/2+(i+.5)*w,-.5,1.35,w,6.6,1.1,w-1.5,4.1);b.solid(0,-.5,1.2,l,6.6,1.4);b.mat(GR,L.FINE);for(let i=0;i<n;i++)b.ring(-l/2+(i+.5)*w,3.6,1.92,(w-1.5)/2,(w-1.5)/2+.3,.14);for(let i=0;i<=n;i++)pil(b,-l/2+i*w,-.3,1.95,.75,6.2,.22);corn(b,0,6,.8,l,2.1,.9);
@@ -145,7 +153,7 @@ function steps(b){for(const r of D.roads){if(!(r[5]&16)||r[5]&4)continue;const p
     for(let k=0;k<n;k++){const t0=k/n*l,t1=(k+1)/n*l,x0=ax+dx*t0,y0=ay+dy*t0,x1=ax+dx*t1,y1=ay+dy*t1;const h=Math.max(hz(x1,-y1),za+(zb-za)*(k+1)/n)+.03,g=Math.min(hz(x0,-y0),za+(zb-za)*k/n)-.1;const q=(x,y,s,z)=>[x+px*s,z,-(y+py*s)];b.quad(q(x0,y0,-1,h),q(x1,y1,-1,h),q(x1,y1,1,h),q(x0,y0,1,h));b.quad(q(x0,y0,1,g),q(x0,y0,-1,g),q(x0,y0,-1,h),q(x0,y0,1,h));b.quad(q(x0,y0,-1,g),q(x1,y1,-1,g),q(x1,y1,-1,h),q(x0,y0,-1,h));b.quad(q(x1,y1,1,g),q(x0,y0,1,g),q(x0,y0,1,h),q(x1,y1,1,h));}}}}
 export function buildLandmarks(scene,um){
   const solids=[];const go=f=>{const b=new Builder();f(b);const m=b.build(um);m.matrixAutoUpdate=false;scene.add(m);solids.push(...b.solids);};
-  go(cathedral);go(b=>{raxoi(b);hostal(b);sanXerome(b);pinario(b);wallDress(b,-49.31,-40.26,-45.54,-71,252.3,273.4,'cl');wallDress(b,-32.69,-82.51,10.63,-77.39,253.6,273.4,'cl');wallDress(b,16.53,-70.61,12.18,-38.98,255.3,273.4,'cl');wallDress(b,55.17,-14.8,48.88,32.72,258.6,274.4,'q');});go(b=>{abastos(b);});go(gaias);go(steps);lugares(scene,go);
+  go(cathedral);go(b=>{raxoi(b);hostal(b);sanXerome(b);pinario(b);wallDress(b,-49.31,-40.26,-45.54,-71,252.3,273.4,'cl');wallDress(b,-32.69,-82.51,10.63,-77.39,253.6,273.4,'cl');wallDress(b,16.53,-70.61,12.18,-38.98,255.3,273.4,'cl');wallDress(b,55.17,-14.8,48.88,32.72,258.6,274.4,'q');});go(b=>{abastos(b);bendana(b);});go(gaias);go(steps);lugares(scene,go);
   const C=CATH,c=Math.cos(C.ry),s=Math.sin(C.ry),w=(u,z)=>[C.x+u*c+z*s,C.z-u*s+z*c];const doors=[];const dd=(u,z,y,r,n,at)=>{const p=w(u,z);doors.push({x:p[0],z:p[1],y,r,k:'cathedral',n:'la Catedral',at,nx:0,nz:1});};
   dd(-68,0,C.y,3.6,'',0);dd(-.6,41,C.y,4.5,'',1);dd(-.4,-36,C.y,5,'',2);dd(38,8.4,C.y+.9,3,'',3);
   return{solids,doors};

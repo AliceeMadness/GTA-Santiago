@@ -7,7 +7,7 @@ from shapely.geometry import Polygon,LineString,Point
 from shapely.ops import unary_union,linemerge
 from shapely.strtree import STRtree
 from PIL import Image,ImageDraw
-from scipy.ndimage import gaussian_filter,zoom
+from scipy.ndimage import gaussian_filter,zoom,label
 from concurrent.futures import ProcessPoolExecutor
 GRASS,FOREST,ASPH,SLAB,SETT,WALK,GRAV,CONC,TURF,TARTAN,WATER,SOIL,CURB,BALLAST,PARK=range(15)
 if os.path.exists(RAW+'/H2.npy'):common.H[:]=np.load(RAW+'/H2.npy')
@@ -38,7 +38,9 @@ def prep():
         lu=t.get('landuse');na=t.get('natural');le=t.get('leisure');am=t.get('amenity');hw=t.get('highway');sf=t.get('surface','')
         if t.get('location')=='underground' or t.get('tunnel')=='yes':continue
         if lu=='forest' or na=='wood':add(4,g,FOREST)
-        elif na=='water' or t.get('waterway')=='riverbank' or le=='swimming_pool' or am=='fountain':add(30,g,WATER)
+        elif am=='fountain':
+            if OLD.contains(g):add(2.5,g.buffer(4),SLAB)   # la fuente va en geometría; se tapa el verde que sale del agua en la ortofoto
+        elif na=='water' or t.get('waterway')=='riverbank' or le=='swimming_pool':add(30,g,WATER)
         elif le=='pitch':add(12,g,TURF if sf in('grass','artificial_turf','') and t.get('sport') in('soccer','rugby','american_football',None) else TARTAN if t.get('sport') in('tennis','basketball','multi','padel') else CONC)
         elif le=='track':add(11,g,TARTAN)
         elif le=='playground':add(11,g,TARTAN)
@@ -56,7 +58,7 @@ def prep():
             if t.get('bridge') and t['bridge']!='no':bl[('rail',5)].append(l)
             else:add(14,l.buffer(2.6,cap_style='flat'),BALLAST)
             roads.append(['rail',5,0,'',p,0]);continue
-        if t.get('waterway') in('river','stream') and t.get('tunnel') not in('yes','culvert'):add(6,l.buffer(4 if t['waterway']=='river' else .9),WATER)
+        if t.get('waterway') in('river','stream') and t.get('tunnel') not in('yes','culvert'):add(6,l.difference(OLD).buffer(4 if t['waterway']=='river' else .9),WATER)
         hw=t.get('highway')
         if hw not in WID or t.get('area')=='yes' or t.get('indoor')=='yes':continue
         lanes=num(t.get('lanes'));w=num(t.get('width')) or WID[hw]
@@ -91,6 +93,11 @@ def init():
     lay,_,_=pickle.load(open(RAW+'/lay.pkl','rb'));_S['lay']=lay;_S['tree']=STRtree([l[1] for l in lay])
     O=pickle.load(open(RAW+'/ortho1m.pkl','rb')).astype(np.float32);_S['O']=O
     fp=pickle.load(open(RAW+'/footprints.pkl','rb'));_S['ft']=STRtree([f[1] for f in fp]);_S['nf']=len(fp)
+def cesped(green,q):
+    # en el casco viejo, las manchas verdes de menos de 60 m2 sobre el enlosado son toldos o verdín, no césped
+    s=q==SLAB
+    if not s.any():return green
+    lb,n=label(green);a=np.bincount(lb.ravel(),minlength=n+1)<960;return green&~(a[lb]&s)
 def tile(ij):
     i,j=ij;ox,oy=X0+i*TS,Y0+j*TS;N=1024
     # base desde la ortofoto
@@ -105,7 +112,7 @@ def tile(ij):
     for k in sorted(_S['tree'].query(bx)):
         z,p,t=_S['lay'][k]
         if z>2 and not fix:
-            q=np.asarray(im).copy();q[green]=GRASS;im=Image.fromarray(q,'L');d=ImageDraw.Draw(im);fix=True
+            q=np.asarray(im).copy();q[cesped(green,q)]=GRASS;im=Image.fromarray(q,'L');d=ImageDraw.Draw(im);fix=True
         f=lambda R:[((x-ox)*4-.5,(oy+TS-y)*4-.5) for x,y in R.coords]
         if p.interiors:
             ms=Image.new('1',(N,N));dm=ImageDraw.Draw(ms);dm.polygon(f(p.exterior),fill=1)
@@ -113,7 +120,7 @@ def tile(ij):
             im.paste(t,(0,0),ms)
         else:d.polygon(f(p.exterior),fill=t)
     if not fix:
-        q=np.asarray(im).copy();q[green]=GRASS;im=Image.fromarray(q,'L')
+        q=np.asarray(im).copy();q[cesped(green,q)]=GRASS;im=Image.fromarray(q,'L')
     open(f'{OUT}/ground/{i}_{j}.bin.gz','wb').write(__import__('gzip').compress(im.convert('L').tobytes(),7))
     I=np.asarray(im)
     # arbolado: manchas oscuras y verdes

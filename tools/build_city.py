@@ -103,6 +103,7 @@ ORT=ortho()
 _so=json.load(open(ROOT+'/tools/soportales.json',encoding='utf8'));NOARC=[LineString([a[:2],a[2:]]) for a in _so['no']]    # vistos en foto: ahí no hay soportal
 def noarc(A,B):l=LineString([A,B]);return any(q.distance(Point((A+B)/2))<.6 and q.buffer(.8).intersection(l).length>.5*l.length for q in NOARC)
 ALT=json.load(open(RAW+'/mapillary/alturas.json')) if os.path.exists(RAW+'/mapillary/alturas.json') else {};nal=nlc=0
+ALT['w193322135']={'3':266.8,'1':263.15}   # Pazo de Bendaña, medido en la foto y en el LiDAR
 def sample(g,n=40):
     b=g.bounds;xs=np.random.RandomState(1).uniform(b[0],b[2],n*3);ys=np.random.RandomState(2).uniform(b[1],b[3],n*3)
     m=shapely.contains_xy(g,xs,ys);xs,ys=xs[m][:n],ys[m][:n]

@@ -291,3 +291,5 @@
 285|E dcdad4 k|ddw
 286|S 8c7a64 w|SsD
 287|E d4dadc g|.p
+# con las coordenadas de la pared en vez del número: fachadas sin foto de Mapillary (Pazo de Bendaña, foto de Commons)
+-38.17,-324,-9.24,-331.5|S a39a84 w|as...sss/wpwppwpw/wbwllwbw

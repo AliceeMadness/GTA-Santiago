@@ -121,6 +121,9 @@ for i,(p,t,_) in W.items():
     except Exception:h=0
     bar.append([k,h or [1.7,1.3,1.5][k],[round(c,2) for q in LineString(p).simplify(.1).coords for c in q]])
 P['bar']=bar
+# --- fuentes con pileta: contorno; las dibuja web/js/fontes.js (las de la Alameda van en alameda.js) ---
+PARQUE=[(-316.7,-436.7),(-166.4,-356)]
+P['fonte']=[[t.get('name',''),[round(c,2) for q in g.exterior.coords[:-1] for c in q]] for i,g,t in A if t.get('amenity')=='fountain' and not any(math.hypot(g.centroid.x-x,g.centroid.y-y)<8 for x,y in PARQUE)]
 # --- puestos del Mercado de Abastos (directorio público de la plaza) ---
 def puestos():
     import html
