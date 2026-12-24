@@ -15,6 +15,15 @@ def num(s,d=0):
     try:return float(str(s).replace('m','').split(';')[0])
     except Exception:return d
 WID={'motorway':9,'trunk':8.5,'primary':8,'secondary':7.5,'tertiary':7,'motorway_link':5.5,'trunk_link':5.5,'primary_link':5.5,'secondary_link':5,'tertiary_link':5,'unclassified':5.5,'residential':6.5,'living_street':5,'service':4,'pedestrian':5,'footway':2.2,'path':1.6,'track':2.8,'steps':2.6,'cycleway':2.2}
+def alameda(lay,add,roads):
+    # paseos del parque a su ancho real: el trazado está en web/js/alameda.js
+    s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','web','js','alameda.js'),encoding='utf8').read();P=json.loads(s.split('/*json*/')[1].split('/*fin*/')[0])
+    xy=lambda p:[(p[i],-p[i+1]) for i in range(0,len(p),2)]
+    C=unary_union([Point(x,-z).buffer(r) for m,x,z,r in P['c']]+[Polygon(xy(p)).buffer(2) for m,p in P['a']])
+    lay[:]=[(10,p,GRASS) if m in(WATER,TARTAN) and p.intersects(C) else (z,p,m) for z,p,m in lay]   # el agua y el caucho del mapa se cambian por el contorno de la ortofoto
+    for w,p in P['p']+[(w,[v if i%2==0 else -v for i,v in enumerate(v for q in r[4] for v in q)]) for n,w in P['n'] for r in roads if r[3]==n]:add(20,LineString(xy(p)).buffer(w/2,quad_segs=3),GRAV)
+    for m,x,z,r in P['c']:add(21,Point(x,-z).buffer(r),m)
+    for m,p in P['a']:add(30 if m==WATER else 20.5 if m else 21,Polygon(xy(p)),m)
 def prep():
     A=areas();tn,W,R=osm();fp=pickle.load(open(RAW+'/footprints.pkl','rb'))
     OLD=Polygon([ll2xy(lo,la) for la,lo in [(42.8768,-8.5475),(42.8757,-8.5440),(42.8766,-8.5405),(42.8790,-8.5388),(42.8806,-8.5385),(42.8826,-8.5388),(42.8842,-8.5412),(42.8848,-8.5445),(42.8836,-8.5468),(42.8822,-8.5487),(42.8800,-8.5484),(42.8785,-8.5480)]])
@@ -76,7 +85,7 @@ def prep():
         for l in getattr(m,'geoms',[m]):
             c=list(l.coords);z=hz([c[0][0],c[-1][0]],[c[0][1],c[-1][1]])
             if l.length>4:bridges.append([hw,w,[[round(a,2),round(b,2)] for a,b in c],round(float(z[0]),2),round(float(z[1]),2)])
-    lay.sort(key=lambda a:a[0]);return lay,roads,bridges
+    alameda(lay,add,roads);lay.sort(key=lambda a:a[0]);return lay,roads,bridges
 _S={}
 def init():
     lay,_,_=pickle.load(open(RAW+'/lay.pkl','rb'));_S['lay']=lay;_S['tree']=STRtree([l[1] for l in lay])

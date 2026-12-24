@@ -1,7 +1,7 @@
 // Núcleo: texturas, materiales y constructor de geometría
 import * as THREE from 'three';
 export const G = {               // uniformes globales compartidos
-  tC:{value:null}, tN:{value:null}, tF:{value:null}, uWet:{value:0}, uNight:{value:0}, uTime:{value:0}, uCam:{value:new THREE.Vector3()},
+  tC:{value:null}, tN:{value:null}, uOc:{value:new THREE.Vector4(0,0,0,-1)}, uWet:{value:0}, uNight:{value:0}, uTime:{value:0}, uCam:{value:new THREE.Vector3()},
   uOrtho:{value:null}, uSunC:{value:new THREE.Color(1,1,1)}, uAmb:{value:1}, uTreeR:{value:120}
 };
 // índices de capa de textura
@@ -13,14 +13,6 @@ export async function loadTextures(R,onp){
   await Promise.all([...Array(NL*2).keys()].map(async i=>{const t=i<NL?'c':'n',im=await createImageBitmap(await (await fetch(`tex/${t}${i%NL}.jpg`)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});T[t].put(i%NL,im);im.close();onp&&onp(++k/(NL*2));}));
   T.c.done();T.n.done();G.tC.value=T.c.t;G.tN.value=T.n.t;
 }
-// fachadas fotografiadas: BC1 con mipmaps, ya comprimidas en disco
-export async function loadPhotos(R,n,S,onp){const gl=R.r.getContext(),e=gl.getExtension('WEBGL_compressed_texture_s3tc_srgb'),an=gl.getExtension('EXT_texture_filter_anisotropic');if(!e||!n||n>gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS))return;
-  const A=gl.TEXTURE_2D_ARRAY,F=e.COMPRESSED_SRGB_S3TC_DXT1_EXT,tx=gl.createTexture(),lv=Math.log2(S)+1,t=new THREE.DataArrayTexture(null,S,S,n),sz=[...Array(lv).keys()].map(l=>Math.max(1,(S>>l)+3>>2)**2*8);
-  // cada nivel se junta entero y se sube de una vez: por capas sueltas, ANGLE dejaba alguna en negro
-  const N=sz.map(z=>new Uint8Array(z*n));let q=0,k=0;const go=async()=>{while(q<n){const i=q++,b=new Uint8Array(await new Response((await fetch(`fotos/${i}.bin.gz`)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());let o=0;for(let l=0;l<lv;l++){N[l].set(b.subarray(o,o+sz[l]),i*sz[l]);o+=sz[l];}onp&&onp(++k/n);}};
-  await Promise.all([1,2,3,4,5,6].map(go));
-  R.r.state.bindTexture(A,tx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);for(let l=0;l<lv;l++){gl.compressedTexImage3D(A,l,F,S>>l,S>>l,n,0,N[l]);N[l]=null;}
-  for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MAX_LEVEL,lv-1]])gl.texParameteri(A,a,b);if(an)gl.texParameteri(A,an.TEXTURE_MAX_ANISOTROPY_EXT,8);const p=R.r.properties.get(t);p.__webglTexture=tx;p.__webglInit=true;p.__version=t.version;G.tF.value=t;}
 // Lista que crece sobre un array tipado
 export class Buf{constructor(T,n=1536){this.a=new T(n);this.length=0;}
   need(k){if(this.length+k>this.a.length){const b=new this.a.constructor(Math.ceil((this.length+k)*1.7));b.set(this.a.subarray(0,this.length));this.a=b;}return this;}
@@ -64,7 +56,12 @@ export function uber(opt={}){
         else if(l==1.){diffuseColor.rgb*=mix(.84,1.03,smoothstep(.15,.7,fbm(vec2(uv.x*.9,uv.y*.16))));}
         else if(l==2.){float g=fbm(vW.xz*.35);diffuseColor.rgb*=mix(.6,1.15,g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.16,.09),smoothstep(.55,.85,vn(vW.xz*1.3))*.4);}
       }else if(l==21.){gM=.75;gR=.38;}else if(l==22.){gM=1.;gR=.27;gn=normalize(vec3(vn(uv*9.)-.5,vn(uv*9.+9.)-.5,2.2));}
-      else if(l==23.){gM=.55;gR=.06;}else if(l==24.){gE=diffuseColor.rgb*2.6;}else if(l>=25.){gE=diffuseColor.rgb*uNight*3.;gR=.3;}
+      else if(l==23.){gM=.55;gR=.06;}else if(l==24.){gE=diffuseColor.rgb*2.6;}else if(l>=30.){float fw=max(fwidth(uv.x),fwidth(uv.y));
+        if(l==33.){vec2 q=floor(vec2(uv.x/2.6,uv.y/3.4));gM=.55;gR=.06;diffuseColor.rgb*=.8+.4*h21(q+3.);gE=vec3(1.,.76,.46)*uNight*(.35+h21(q+5.))*step(.6,h21(q+17.));}
+        else if(l==31.||l==32.){float u=(l==31.?uv.x:uv.y)/.24,k=1.-smoothstep(.05,.13,fw),s=sin(u*6.2832);diffuseColor.rgb*=(1.+.2*s*k)*mix(.78,1.12,smoothstep(.2,.75,fbm(uv*vec2(.8,.13))));gn=normalize(vec3(l==31.?vec2(cos(u*6.2832)*.5*k,0.):vec2(0.,cos(u*6.2832)*.5*k),1.));gM=.25;gR=.55;}
+        else{bool g=l==34.;S3 s=lay(g?3.:19.,uv);diffuseColor.rgb*=s.c;gn=s.n;gR=s.r;vec2 P=l==30.?vec2(2.4,1.2):g?vec2(.96,.46):vec2(1.2,400.),q=uv/P;if(g)q.x+=.5*mod(floor(q.y),2.);vec2 e=(.5-abs(fract(q)-.5))*P;float w=g?.009:.014,d=min(e.x,e.y),k=1.-smoothstep(w,w+max(fw,.004),d);
+          diffuseColor.rgb*=1.-.5*k*min(1.,w*2.5/max(fw,.001));diffuseColor.rgb*=(g?.86:.93)+(g?.26:.12)*h21(floor(q)+floor(vW.y*.01));float f=fbm(vec2(uv.x*.7,uv.y*.1));diffuseColor.rgb*=mix(.74,1.08,smoothstep(.18,.62,f));}}
+      else if(l>=25.){gE=diffuseColor.rgb*uNight*3.;gR=.3;}
       float w=uWet*smoothstep(.3,.9,N.y);diffuseColor.rgb*=1.-.4*uWet*step(l,19.5);gR=mix(gR,.12,w*.8);gn=normalize(mix(gn,vec3(0,0,1),w*.6));}`)
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.04,1.);')
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;')

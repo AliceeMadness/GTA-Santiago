@@ -5,17 +5,9 @@ import numpy as np,shapely
 from shapely.geometry import Polygon,LineString,Point,MultiPolygon,box
 from shapely.ops import unary_union,linemerge
 from shapely.strtree import STRtree
-import mapbox_earcut as earcut
+from tellados import polys,tri,roof
 T0=time.time()
 def log(*a):print(f'[{time.time()-T0:.0f}s]',*a,flush=True)
-def polys(g):
-    if g.is_empty:return []
-    if g.geom_type=='Polygon':return [g]
-    return [p for p in getattr(g,'geoms',[]) if p.geom_type=='Polygon']
-def tri(p):
-    r=[np.asarray(p.exterior.coords)[:-1,:2]]+[np.asarray(h.coords)[:-1,:2] for h in p.interiors]
-    v=np.vstack(r);e=np.cumsum([len(a) for a in r]).astype(np.uint32)
-    return v,np.asarray(earcut.triangulate_float64(v,e)).reshape(-1,3)
 A=areas();tn,W,R=osm()
 # ---------- plazas y zócalo de la catedral a nivel ----------
 CATH=next(g for i,g,t in A if i=='r5386197')
@@ -305,39 +297,6 @@ for ei in range(len(E)):
             walls[vi].append([round(float(A1[0]),2),round(float(A1[1]),2),round(float(B1[0]),2),round(float(B1[1]),2),round(m_[0] if m_ else zb,2),round(eave,2),fl2]+e_)
 log('muros',sum(map(len,walls.values())))
 # ---------- tejados ----------
-def roof(p,ex,eave,slope,hip):
-    if not ex:return None
-    lines=[]
-    m=linemerge([LineString(e) for e in ex]) if len(ex)>1 else LineString(ex[0])
-    for l in (m.geoms if m.geom_type=='MultiLineString' else [m]):
-        c=np.asarray(l.coords)
-        if not l.is_closed:
-            a=c[0]-c[1];b=c[-1]-c[-2];c=c.copy()
-            c[0]=c[0]+a/np.hypot(*a)*4;c[-1]=c[-1]+b/np.hypot(*b)*4
-        lines.append(LineString(c))
-    mm=shapely.geometry.MultiLineString(lines)
-    P=lambda d:p.difference(unary_union([l.buffer(d,cap_style='flat',join_style='mitre',mitre_limit=3) for l in lines]))
-    lo,hi=0,min(3.6/slope,40)
-    if P(hi).area<.5:
-        for _ in range(8):
-            md=(lo+hi)/2
-            if P(md).area>.4:lo=md
-            else:hi=md
-    else:lo=hi
-    r=lo
-    if r<.6:return None
-    k=1 if len(p.exterior.coords)<=5 else 3
-    V=[];F=[];prev=p;exl=shapely.geometry.MultiLineString([LineString(e) for e in ex])
-    def add(g):
-        for q in polys(g):
-            if q.area<.02:continue
-            v,f=tri(q);d=np.minimum(shapely.distance(shapely.points(v),mm),r)
-            o=len(V);V.extend([round(float(a),2),round(float(b),2),round(float(eave+c*slope),2)] for (a,b),c in zip(v,d))
-            F.extend(int(i)+o for i in f.ravel())
-    for i in range(1,k+1):
-        cur=P(r*i/k*(.995 if i==k else 1))
-        add(prev.difference(cur));prev=cur
-    add(prev);return V,F,round(r*slope,2)
 nf=0
 for vi,(bi,p,eave,l,rs) in enumerate(vols):
     B=bl[bi];ex=expo.get(vi,[]);r=None;pitched=B['tile'] or rs in('gabled','hipped') 

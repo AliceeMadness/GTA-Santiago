@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import {L,Builder,rgb,arcPts,hash} from './core.js';
 import {hz,D} from './world.js';
 import {igrexas,igrexasPoi} from './igrexas.js';
+import {parque,preparaParque} from './alameda.js';
+import {campus,preparaCampus,CAMPUS} from './campus.js';
 const PI=Math.PI,WHITE=rgb(232,232,228),IRON=rgb(30,32,33),TEJA=rgb(170,98,72);
 const CAPS={susana:'w48475377',pilar:'w186878863',mate:'w262672100'},TOLDOS=['w1326270698','w1326270699','w1326270700','w1186028780'];
 export const OCULTOS=[...Object.values(CAPS),...TOLDOS];
@@ -12,7 +14,7 @@ const F={susana:{o:[-400.05,-350.2],ry:.073,g:268.3},pilar:{o:[-310.6,-480.1],ry
 const mundo=(f,x,z)=>{const c=Math.cos(f.ry),s=Math.sin(f.ry);return[f.o[0]+x*c+z*s,f.o[1]+x*s-z*c];};
 const dir=(f,x,z)=>{const c=Math.cos(f.ry),s=Math.sin(f.ry);return[x*c+z*s,x*s-z*c];};
 // antes de levantar la ciudad: puertas en su sitio real, hueco del portalón del adro y palmeras
-export function prepara(){igrexasPoi();
+export function prepara(skip){igrexasPoi();preparaCampus();for(const id of CAMPUS)skip.add(id);preparaParque(skip);
   const pta=(re,id,f,x,z,nx,nz)=>{const p=D.poi.find(p=>re.test(p[5])&&D.b[p[6]].id===id);if(!p)return;[p[0],p[1]]=mundo(f,x,z);[p[2],p[3]]=dir(f,nx,nz);p.mudo=1;};
   pta(/Santa Susana/,CAPS.susana,F.susana,-.4,.45,-1,0);pta(/do Pilar/,CAPS.pilar,F.pilar,26.4,-8.8,1,0);pta(/^Facultade de Matem/,CAPS.mate,F.mate,10,56.6,0,1);
   for(const id of TOLDOS){const b=D.b.find(b=>b.id===id);if(b)toldos.push(b);}
@@ -141,9 +143,9 @@ function roxa(b){toldos.forEach((t,i)=>marquesina(b,t,i));
   {const x=-372.4,y=-687.0,q=hz(x,-y);b.mat(rgb(120,124,126),L.METAL).cyl(x,q,-y,.05,.05,2.9,8);b.mat(rgb(24,74,150),L.PLAIN).box(x,q+2.1,-y,.6,.8,.06);}
 }
 // rótulos con letra: [texto, x, y, z, giro, ancho, alto, color]
-function rotulo(scene,t,x,y,z,ry,w,h,fg,bg,font='italic bold 74px Georgia'){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);}g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=font;const k=Math.min(1,960/g.measureText(t).width);g.setTransform(k,0,0,k,512,c.height/2);g.fillText(t,0,4);
+export function rotulo(scene,t,x,y,z,ry,w,h,fg,bg,font='italic bold 74px Georgia'){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);}g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=font;const k=Math.min(1,960/g.measureText(t).width);g.setTransform(k,0,0,k,512,c.height/2);g.fillText(t,0,4);
   const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:T,transparent:!bg,roughness:.5,emissive:0xffffff,emissiveMap:T,emissiveIntensity:.12}));m.position.set(x,y,z);m.rotation.y=ry;m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);}
-export function lugares(scene,go){go(susana);go(pilar);go(mate);go(roxa);igrexas(go);
+export function lugares(scene,go){go(susana);go(pilar);go(mate);go(roxa);igrexas(go);campus(scene,go);parque(scene,go);
   {const ry=Math.atan2(8.9,-4.4),bk=D.b.find(q=>q.id==='w429536450'),nx=Math.sin(ry),nz=Math.cos(ry);rotulo(scene,'CAFETERÍA KRYSTAL',-422.55+nx*.42,bk.z+3.22,698.85+nz*.42,ry,8.2,.7,'#d9b23c');}
   {const f=F.mate,p=mundo(f,9.9,56.36),g=hz(...(q=>[q[0],-q[1]])(mundo(f,10,58)));rotulo(scene,'FACULTADE DE MATEMÁTICAS',p[0],Math.max(g+.45,216.9)+3.75,-p[1],f.ry,7.6,.62,'#ffffff',null,'bold 66px Arial');}
   {const q=hz(-372.4,687);rotulo(scene,'TAXI',-372.4+.0,q+2.5,687+.04,0,.55,.4,'#ffffff',null,'bold 300px Arial');}

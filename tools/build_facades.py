@@ -1,7 +1,7 @@
 """Fachadas reales a partir de fotos abiertas de Mapillary (CC-BY-SA 4.0) ya encajadas por register_photos.py.
   build_facades.py lista    elige cámaras por fachada y baja las fotos que hacen falta
   build_facades.py alturas  mide la cornisa (dónde empieza el cielo) -> raw/mapillary/alturas.json (la lee build_city.py)
-  build_facades.py          texturas -> web/fotos/*.bin (BC1 con mipmaps) y web/data/fachadas.json.gz
+  build_facades.py          texturas -> raw/paginas/*.bin.gz (BC1, solo de referencia) y datos/fachadas.json.gz
 Una fachada = un muro que da a la calle. Se combinan hasta 7 vistas para quitar gente, coches y ramas."""
 import sys, os, json, gzip, pickle, math, pathlib, io, time, collections, urllib.request
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')      # un hilo por proceso
@@ -259,7 +259,7 @@ def page(a):
     n, arr = a; im = Image.fromarray(arr); d = b''; s = PAGE
     while s >= 4: d += bc1(np.asarray(im)); s //= 2; im = im.resize((max(s, 1),) * 2, 4) if s >= 4 else im
     # niveles 2 y 1
-    q = bc1(np.asarray(im.resize((4, 4)))); d += q + q; (T.parent / 'web/fotos' / f'{n}.bin.gz').write_bytes(gzip.compress(d, 5, mtime=0)); return len(d)
+    q = bc1(np.asarray(im.resize((4, 4)))); d += q + q; (T / 'raw/paginas' / f'{n}.bin.gz').write_bytes(gzip.compress(d, 5, mtime=0)); return len(d)
 def suave():
     # prioridad baja: que se pueda usar el ordenador mientras tanto
     if os.name == 'nt':
@@ -329,12 +329,12 @@ if __name__ == '__main__':
     for k, (p_, x, y) in pos.items():
         w, (im, z0, z1, hi, sk, gf, K, ii, con, gr, hue) = X[k]; q = np.pad(im, ((4, 4), (4, 4), (0, 0)), 'edge')[:PAGE - y, :PAGE - x]; A[p_][y:y + q.shape[0], x:x + q.shape[1]] = q; h_, w_ = im.shape[:2]
         F[key(w['w'])] = [p_, x + 4, y + 4, w_, h_, round(z0, 2), round(z1, 2)]; used.update(ii[:1])
-    (T.parent / 'web/fotos').mkdir(exist_ok=True)
-    for f in (T.parent / 'web/fotos').glob('*.bin.gz'): f.unlink()
+    (T / 'raw/paginas').mkdir(exist_ok=True)
+    for f in (T / 'raw/paginas').glob('*.bin.gz'): f.unlink()
     with ProcessPoolExecutor(int(os.environ.get('PROC', 3))) as ex: n = sum(ex.map(page, enumerate(A)))
     M = {i['id']: i for i in json.load(open(RAW / 'meta.json'))}; au = sorted({M[i]['creator']['username'] for i in used if i in M and 'creator' in M[i]})
     out = dict(n=len(A), s=PAGE, f=F, c={b: [int(np.average([q[1][k] for q in v], weights=[q[0] for q in v])) for k in range(3)] for b, v in col.items()}, au=au)
-    (T.parent / 'web/data/fachadas.json.gz').write_bytes(gzip.compress(json.dumps(out, separators=(',', ':')).encode(), 7, mtime=0)); print(f'{time.time()-t0:.0f}s páginas', len(A), 'GPU MB', n >> 20, 'edificios', len(col), 'autores', len(au))
+    (T / 'datos/fachadas.json.gz').write_bytes(gzip.compress(json.dumps(out, separators=(',', ':')).encode(), 7, mtime=0)); print(f'{time.time()-t0:.0f}s páginas', len(A), 'GPU MB', n >> 20, 'edificios', len(col), 'autores', len(au))
     if '--vista' in sys.argv:
         from PIL import Image
         for i in range(min(4, len(A))): Image.fromarray(A[i]).save(RAW / f'muestra/_pag{i}.jpg')
