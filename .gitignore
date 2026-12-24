@@ -1,0 +1,9 @@
+tools/.venv/
+tools/raw/
+__pycache__/
+
+# Clave personal de Mapillary
+tools/mapillary_token.txt
+
+# Trozos sueltos del suelo: ya van juntos en web/data/ground.pack
+web/data/ground/

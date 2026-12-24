@@ -1,0 +1,9 @@
+numpy
+pillow
+shapely
+scipy
+pyproj
+mapbox_earcut
+playwright
+tifffile
+imagecodecs

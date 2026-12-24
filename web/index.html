@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GTA Santiago</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23e7b84a' d='M16 29 3 13a13 11 0 0 1 26 0z'/></svg>">
+<style>
+:root{--ink:#10151a;--fog:#dfe5e4;--gold:#e7b84a;--wet:#6f8a94;--f:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fog);font-family:var(--f);font-stretch:semi-condensed}
+#c{position:fixed;inset:0;cursor:crosshair}.nohud .hud{display:none!important}
+#load{position:fixed;inset:0;display:grid;align-content:end;padding:7vmin;background:linear-gradient(#1d2a31,#10151a 70%);z-index:20;transition:opacity .9s}
+#load h1{font-size:clamp(3.2rem,13vw,11rem);line-height:.8;margin:0 0 .25em;letter-spacing:-.035em;font-weight:700}#load h1 span{color:var(--gold)}
+#bar{height:4px;background:#2c3a41;margin:.6rem 0}#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}#msg{color:#a9b8bb;min-height:1.4em}
+#mini{position:fixed;left:22px;bottom:22px;width:220px;height:220px;border-radius:50%;border:3px solid rgba(16,21,26,.85);box-shadow:0 0 0 1px rgba(223,229,228,.25)}
+#where{position:fixed;right:26px;bottom:22px;text-align:right;text-shadow:0 2px 6px #000a}#where b{display:block;font-size:2rem;line-height:1.05}#where span{color:var(--gold);font-size:1.05rem}
+#act{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:rgba(16,21,26,.82);padding:.6rem 1rem;border-radius:4px;font-size:1.1rem;display:none;max-width:90vw}
+kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--fog);border-radius:3px;padding:.02em .45em;margin-right:.35em}
+#help{position:fixed;right:26px;top:20px;background:rgba(16,21,26,.72);padding:.8rem 1rem;border-radius:4px;line-height:1.85;font-size:.95rem}#fps{position:fixed;left:24px;top:18px;opacity:.65;font-size:.85rem;text-shadow:0 1px 3px #000}
+#toast{position:fixed;top:18%;left:50%;transform:translateX(-50%);font-size:1.7rem;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s;z-index:15}
+#map{position:fixed;inset:0;background:#18242a;display:none;z-index:10}#map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#list{position:absolute;left:0;top:0;bottom:0;width:300px;background:rgba(16,21,26,.93);padding:20px;overflow:auto}#list h2{margin:.1rem 0 .7rem;font-size:1.6rem}#list h3{font-size:.95rem;color:var(--gold);margin:1.1rem 0 .3rem;font-weight:600}
+#list button,#list select{display:block;width:100%;text-align:left;background:none;border:0;color:var(--fog);font:inherit;font-size:1rem;padding:.38rem .5rem;border-radius:3px;cursor:pointer}#list select{background:#26343b}#list button:hover,#list button:focus-visible{background:#2b3b43;outline:none}
+#list input{width:100%;font:inherit;padding:.5rem;border:1px solid #3b4d55;background:#0c1013;color:var(--fog);border-radius:3px}
+.attr{position:absolute;right:10px;bottom:8px;font-size:.75rem;color:#9fb0b3}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
+<body><canvas id="c"></canvas>
+<div id="fps" class="hud"></div><canvas id="mini" class="hud" width="440" height="440"></canvas><div id="where" class="hud"><b></b><span></span></div>
+<div id="act" class="hud"></div><div id="toast"></div>
+<div id="help" class="hud"><kbd>WASD</kbd>moverse · <kbd>Mayús</kbd>correr<br><kbd>Ratón</kbd>mirar (haz clic)<br><kbd>F</kbd>volar · <kbd>Espacio</kbd>saltar<br><kbd>M</kbd>mapa y viajes<br><kbd>T</kbd>hora · <kbd>R</kbd>tiempo<br><kbd>H</kbd>ocultar todo</div>
+<div id="map"><canvas></canvas><div id="list"></div><div class="attr">© OpenStreetMap · Dirección General del Catastro · PNOA y MDT CC-BY 4.0 ign.es · Fotos de fachadas: colaboradores de Mapillary, CC-BY-SA 4.0 · Fotos de interiores (recortadas): Wikimedia Commons, José Luis Filpo Cabana (CC BY-SA 4.0), Xosema (CC BY-SA 4.0), Enciclopedia1993 (CC BY 4.0), amaianos (CC BY 2.0), Simon Burchell (CC BY-SA 4.0), Jorjum (CC BY-SA 4.0) · <a href="fotos/int/creditos.json" target="_blank" style="color:inherit">enlaces</a></div></div>
+<div id="fade"></div><div id="load"><h1>GTA<br><span>Santiago</span></h1><div id="msg">Arrancando…</div><div id="bar"><i></i></div></div>
+<script type="module" src="js/main.js"></script></body></html>
